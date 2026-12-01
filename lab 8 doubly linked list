@@ -1,310 +1,157 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 
-struct Node
-{
-int data;
-struct Node *prev;
-struct Node *next;
+struct node {
+    int data;
+    struct node *prev;
+    struct node *next;
 };
 
-void insertBeginning(struct Node **head, int value)
-{
-struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+struct node *head = NULL;
 
-if (newNode == NULL)
-{
-printf("Memory allocation failed\n");
-return;
+// Create a doubly linked list
+void create() {
+    struct node *newnode, *temp;
+    int n, i;
+
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+
+    for(i = 0; i < n; i++) {
+        newnode = (struct node*)malloc(sizeof(struct node));
+
+        printf("Enter data: ");
+        scanf("%d", &newnode->data);
+
+        newnode->prev = NULL;
+        newnode->next = NULL;
+
+        if(head == NULL) {
+            head = newnode;
+        }
+        else {
+            temp = head;
+
+            while(temp->next != NULL)
+                temp = temp->next;
+
+            temp->next = newnode;
+            newnode->prev = temp;
+        }
+    }
 }
 
-newNode->data = value;
+// Insert a node to the left of a given value
+void insert() {
+    struct node *newnode, *temp;
+    int key;
 
-newNode->prev = NULL;
+    printf("Enter the value before which to insert: ");
+    scanf("%d", &key);
 
-newNode->next = *head;
+    temp = head;
 
-if (*head != NULL)
-{
-(*head)->prev = newNode;
+    while(temp != NULL && temp->data != key)
+        temp = temp->next;
+
+    if(temp == NULL) {
+        printf("Value not found\n");
+        return;
+    }
+
+    newnode = (struct node*)malloc(sizeof(struct node));
+
+    printf("Enter new data: ");
+    scanf("%d", &newnode->data);
+
+    newnode->prev = temp->prev;
+    newnode->next = temp;
+
+    if(temp->prev != NULL)
+        temp->prev->next = newnode;
+    else
+        head = newnode;
+
+    temp->prev = newnode;
+
+    printf("Node inserted successfully\n");
 }
 
-*head = newNode;
+// Delete node based on specific value
+void delete() {
+    struct node *temp;
+    int key;
 
+    printf("Enter value to delete: ");
+    scanf("%d", &key);
+
+    temp = head;
+
+    while(temp != NULL && temp->data != key)
+        temp = temp->next;
+
+    if(temp == NULL) {
+        printf("Value not found\n");
+        return;
+    }
+
+    if(temp->prev != NULL)
+        temp->prev->next = temp->next;
+    else
+        head = temp->next;
+
+    if(temp->next != NULL)
+        temp->next->prev = temp->prev;
+
+    free(temp);
+
+    printf("Node deleted successfully\n");
 }
 
-void insertEnd(struct Node **head, int value)
-{
-struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
-struct Node *temp;
-if (newNode == NULL)
-{
-printf("Memory allocation failed\n");
-return;
-}
-newNode->data = value;
-newNode->next = NULL;
-if (*head == NULL)
-{
-newNode->prev = NULL;
-*head = newNode;
-}
-else
-{
-temp = *head;
-while (temp->next != NULL)
-{
-temp = temp->next;
-}
-temp->next = newNode;
-newNode->prev = temp;
-}
-printf("%d inserted at the end\n", value);
+// Display the list
+void display() {
+    struct node *temp;
+
+    if(head == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
+    temp = head;
+
+    printf("Doubly Linked List: ");
+
+    while(temp != NULL) {
+        printf("%d <-> ", temp->data);
+        temp = temp->next;
+    }
+
+    printf("NULL\n");
 }
 
-void insertPosition(struct Node **head, int value, int position)
-{
-struct Node *temp;
-struct Node *newNode;
-int i;
-if (position < 1)
-{
-printf("Invalid position\n");
-return;
-}
-if (position == 1)
-{
-insertBeginning(head, value);
-return;
-}
-temp = *head;
-for (i = 1; i < position - 1 && temp != NULL; i++)
-{
-temp = temp->next;
-}
-if (temp == NULL)
-{
-printf("Invalid position\n");
-return;
-}
-newNode = (struct Node *)malloc(sizeof(struct Node));
-if (newNode == NULL)
-{
-printf("Memory allocation failed\n");
-return;
-}
-newNode->data = value;
-newNode->next = temp->next;
-newNode->prev = temp;
-if (temp->next != NULL)
-{
-temp->next->prev = newNode;
-}
-temp->next = newNode;
-printf("%d inserted at position %d\n", value, position);
-}
+int main() {
+    int choice;
 
-void deleteBeginning(struct Node **head){
-struct Node *temp;
+    while(1) {
+        printf("\n1. Create");
+        printf("\n2. Insert to left");
+        printf("\n3. Delete");
+        printf("\n4. Display");
+        printf("\n5. Exit");
 
-if (*head == NULL)
-{
-printf("List is empty\n");
-return;
-}
-temp = *head;
-*head = (*head)->next;
-if (*head != NULL)
-{
-(*head)->prev = NULL;
-}
-printf("Deleted element: %d\n", temp->data);
-free(temp);
-}
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
 
-void deleteEnd(struct Node **head)
-{
-struct Node *temp;
+        switch(choice) {
+            case 1: create(); break;
+            case 2: insert(); break;
+            case 3: delete(); break;
+            case 4: display(); break;
+            case 5: exit(0);
+            default: printf("Invalid choice\n");
+        }
+    }
 
-if (*head == NULL)
-{
-printf("List is empty\n");
-return;
-}
-
-temp = *head;
-
-if (temp->next == NULL)
-{
-printf("Deleted element: %d\n", temp->data);
-
-free(temp);
-
-*head = NULL;
-
-return;
-}
-while (temp->next != NULL)
-{
-temp = temp->next;
-}
-temp->prev->next = NULL;
-printf("Deleted element: %d\n", temp->data);
-free(temp);
-}
-
-void deletePosition(struct Node **head, int position)
-{
-struct Node *temp = *head;
-int i;
-if (*head == NULL)
-{
-printf("List is empty\n");
-return;
-}
-if (position < 1)
-{
-printf("Invalid position\n");
-return;
-}
-if (position == 1)
-{
-deleteBeginning(head);
-return;
-}
-for (i = 1; i < position && temp != NULL; i++)
-{
-temp = temp->next;
-}
-if (temp == NULL)
-{
-printf("Invalid position\n");
-return;
-}
-temp->prev->next = temp->next;
-if (temp->next != NULL)
-{
-temp->next->prev = temp->prev;
-}
-printf("Deleted element: %d\n", temp->data);
-free(temp);
-}
-
-
-void display(struct Node **head)
-{
-struct Node *temp;
-
-temp = *head;
-
-if (temp == NULL)
-{
-printf("List is empty\n");
-return;
-}
-
-printf("Forward Traversal: NULL <-> ");
-
-while (temp != NULL)
-{
-printf("%d <-> ", temp->data);
-
-temp = temp->next;
-}
-
-printf("NULL\n");
-
-temp = *head;
-
-while (temp->next != NULL)
-{
-temp = temp->next;
-}
-
-printf("Backward Traversal: NULL <-> ");
-
-while (temp != NULL)
-{
-printf("%d <-> ", temp->data);
-
-temp = temp->prev;
-}
-
-printf("NULL\n");
-}
-
-int main()
-{
-struct Node *head = NULL;
-
-int choice, value, position;
-
-do
-{
-printf("\n----- DOUBLY LINKED LIST -----\n");
-printf("1. Insert at Beginning\n");
-printf("2. Insert at End\n");
-printf("3. Insert at Specified Position\n");
-printf("4. Delete from Beginning\n");
-printf("5. Delete from End\n");
-printf("6. Delete from Specified Position\n");
-printf("7. Display\n");
-printf("8. Exit\n");
-
-printf("Enter your choice: ");
-scanf("%d", &choice);
-
-switch (choice)
-{
-case 1:
-printf("Enter the value: ");
-scanf("%d", &value);
-insertBeginning(&head, value);
-break;
-
-case 2:
-printf("Enter the value: ");
-scanf("%d", &value);
-insertEnd(&head, value);
-break;
-
-case 3:
-printf("Enter the value: ");
-scanf("%d", &value);
-printf("Enter the position: ");
-scanf("%d", &position);
-insertPosition(&head, value, position);
-break;
-
-case 4:
-deleteBeginning(&head);
-break;
-
-case 5:
-deleteEnd(&head);
-break;
-
-case 6:
-printf("Enter the position to delete: ");
-scanf("%d", &position);
-deletePosition(&head, position);
-break;
-
-
-case 7:
-display(&head);
-break;
-
-case 8:
-freeList(&head);
-printf("Exiting the program\n");
-break;
-
-default:
-printf("Invalid choice\n");
-}
-
-} while (choice != 9);
-
-return 0;
+    return 0;
 }
